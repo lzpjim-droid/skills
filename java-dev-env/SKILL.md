@@ -4,9 +4,8 @@ description: Setup a complete Java development environment with JDK 21+, Maven, 
 compatibility: Requires macOS, Linux, or Windows with WSL2. Needs internet access for downloading JDK, Maven, Docker, Nexus, and Kubernetes tools. Requires 20GB+ free disk space.
 metadata:
   version: "1.1"
-  author: dev-env-creator
+  author: jimlzp
 ---
-
 # Java Development Environment Setup
 
 This skill sets up a complete Java development environment with Nexus as a local repository manager for Docker images (with Hub proxy), Helm charts, and Maven artifacts (with Central proxy).
@@ -34,6 +33,7 @@ df -h / | awk 'NR==2 {print $4}'
 ```
 
 For Nexus status:
+
 ```bash
 curl -s -o /dev/null -w "%{http_code}" http://localhost:8081/ || echo "not_running"
 ```
@@ -43,21 +43,25 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:8081/ || echo "not_runni
 #### Git (if missing)
 
 **macOS:**
+
 ```bash
 brew install git
 ```
 
 **Linux:**
+
 ```bash
 sudo apt-get update && sudo apt-get install -y git
 ```
 
 **Windows (WSL2):**
+
 ```bash
 winget install Git.Git
 ```
 
 After install, configure:
+
 ```bash
 git config --global user.name "Your Name"
 git config --global user.email "you@email.com"
@@ -66,11 +70,13 @@ git config --global user.email "you@email.com"
 #### JDK 21 (Temurin/Adoptium)
 
 **macOS:**
+
 ```bash
 brew install --cask temurin21
 ```
 
 **Linux:**
+
 ```bash
 wget -qO- https://packages.adoptium.net/artifactory/api/gpg/key/public | sudo gpg --dearmor -o /usr/share/keyrings/adoptium.gpg
 echo "deb [signed-by=/usr/share/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/adoptium.list
@@ -78,11 +84,13 @@ sudo apt-get update && sudo apt-get install -y temurin-21-jdk
 ```
 
 **Windows:**
+
 ```bash
 winget install EclipseAdoptium.Temurin21.JDK
 ```
 
 Set JAVA_HOME:
+
 ```bash
 # macOS
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
@@ -96,11 +104,13 @@ echo "export JAVA_HOME=$JAVA_HOME" >> ~/.bashrc
 #### Maven
 
 **macOS:**
+
 ```bash
 brew install maven
 ```
 
 **Linux:**
+
 ```bash
 MAVEN_VERSION=3.9.6
 cd /tmp && sudo wget -q https://dlcdn.apache.org/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz
@@ -109,6 +119,7 @@ sudo ln -sf /opt/apache-maven-${MAVEN_VERSION}/bin/mvn /usr/local/bin/mvn
 ```
 
 **Windows:**
+
 ```bash
 winget install Apache.Maven
 ```
@@ -116,18 +127,21 @@ winget install Apache.Maven
 #### Docker Desktop
 
 **macOS:**
+
 ```bash
 brew install --cask docker
 open --background /Applications/Docker.app
 ```
 
 **Linux:**
+
 ```bash
 curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
 sudo sh /tmp/get-docker.sh
 ```
 
 **Windows:**
+
 ```bash
 winget install Docker.DockerDesktop
 ```
@@ -135,6 +149,7 @@ winget install Docker.DockerDesktop
 #### Kubernetes (kubectl)
 
 **Linux:**
+
 ```bash
 curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
 sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
@@ -183,6 +198,7 @@ sudo ln -sf /opt/nexus-${NEXUS_VERSION} /opt/nexus
 ```
 
 Create Systemd Service:
+
 ```bash
 sudo tee /etc/systemd/system/nexus.service > /dev/null << 'EOF'
 [Unit]
@@ -333,6 +349,7 @@ curl -u admin:admin123 http://localhost:8081/service/rest/v1/repositories | grep
 ```
 
 Maven Central proxy is created by default. Verify:
+
 ```bash
 curl -u admin:admin123 http://localhost:8081/service/rest/v1/repositories | python3 -c "
 import sys,json
@@ -346,6 +363,7 @@ for r in json.load(sys.stdin):
 
 **macOS (Docker Desktop):**
 Docker Desktop → Settings → Docker Engine → Add to config:
+
 ```json
 {
   "insecure-registries": [
@@ -356,9 +374,11 @@ Docker Desktop → Settings → Docker Engine → Add to config:
   ]
 }
 ```
+
 Then Apply & Restart Docker Desktop.
 
 **Linux:**
+
 ```bash
 sudo tee /etc/docker/daemon.json > /dev/null << 'EOF'
 {
@@ -498,14 +518,14 @@ mvn clean deploy
 
 ## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| Java not found | Run `source ~/.zshrc` or restart terminal |
-| Nexus not responding | Check container: `docker ps | grep nexus` |
-| Docker Hub proxy not working | Restart Docker Desktop for insecure registry changes |
-| K8s image pull failed | Verify `kubectl get secrets nexus-registry` |
-| Maven can't download deps | Check `~/.m2/settings.xml` exists |
-| Docker registry refused | Ensure insecure registries configured in Docker Desktop |
+| Issue                        | Solution                                                |
+| ---------------------------- | ------------------------------------------------------- |
+| Java not found               | Run `source ~/.zshrc` or restart terminal             |
+| Nexus not responding         | Check container: `docker ps                             |
+| Docker Hub proxy not working | Restart Docker Desktop for insecure registry changes    |
+| K8s image pull failed        | Verify `kubectl get secrets nexus-registry`           |
+| Maven can't download deps    | Check `~/.m2/settings.xml` exists                     |
+| Docker registry refused      | Ensure insecure registries configured in Docker Desktop |
 
 ## Project-Scoped Configuration
 
