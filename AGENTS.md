@@ -41,17 +41,19 @@ skill-name/
 ```
 jim-skills/
 ├── AGENTS.md                   # This file
-├── skill-1     /               # a skill
+├── local-dev-platform/         # Local dev platform + Nexus setup
 │   ├── SKILL.md                # Full setup instructions
 │   ├── references/
-│   ├── scripts/
-│   └── assets/
-└── skill-2/                    # another skill
-    ├── SKILL.md                
-    ├── scripts/
-    ├── references/    
-    └── assets/
-    
+│   │   └── nexus-config.md     # Nexus configuration reference
+│   └── scripts/
+│       ├── update-agents-md.sh # Update global AGENTS.md (Unix)
+│       └── update-agents-md.ps1 # Update global AGENTS.md (Windows)
+├── java-dev-env/               # Java dev environment skill
+│   ├── SKILL.md
+│   └── references/
+└── python-runner/              # Python Docker runner skill
+    ├── SKILL.md
+    └── scripts/
 ```
 
 ## Commands
@@ -59,6 +61,38 @@ jim-skills/
 ### Check Installations
 ```bash
 git --version
+java -version 2>&1
+mvn --version 2>&1
+docker --version 2>&1
+kubectl version --client 2>&1
+```
+
+### Check Nexus Status
+```bash
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8081/
+```
+
+### Verify Docker Registries
+```bash
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8082/v2/  # docker-hosted
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8083/v2/  # docker-hub proxy
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8088/v2/  # docker-all group
+```
+
+### Verify PyPI Proxy
+```bash
+curl -s -o /dev/null -w "%{http_code}" http://localhost:8085/repository/pypi-proxy/simple/
+```
+
+### Build Python Docker Image
+```bash
+cd python-runner && docker-compose -f assets/docker-compose.yml build
+```
+
+### Update AGENTS.md with Nexus Config
+```bash
+# After running local-dev-platform skill
+bash local-dev-platform/scripts/update-agents-md.sh
 ```
 
 ## Code Style Guidelines
