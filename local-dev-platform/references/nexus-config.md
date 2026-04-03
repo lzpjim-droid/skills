@@ -14,6 +14,7 @@
 
 | Repository | URL | Port | Purpose |
 |------------|-----|------|---------|
+| maven-public | `http://localhost:8089/repository/maven-public/` | 8089 | Maven group (central + hosted) |
 | maven-central | `http://localhost:8084/repository/maven-central/` | 8084 | Maven Central proxy |
 | maven-hosted | `http://localhost:8087/repository/maven-hosted/` | 8087 | Hosted releases |
 
@@ -79,7 +80,7 @@ sudo systemctl restart docker
   <mirror>
     <id>nexus-maven-public</id>
     <mirrorOf>*</mirrorOf>
-    <url>http://localhost:8084/repository/maven-central/</url>
+    <url>http://localhost:8089/repository/maven-public/</url>
   </mirror>
 </mirrors>
 ```

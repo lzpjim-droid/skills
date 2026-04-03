@@ -21,6 +21,7 @@ NEXUS_CONTENT='
 | Docker | docker-hosted | http://localhost:8082/repository/docker-hosted/ | 8082 |
 | Docker | docker-hub | http://localhost:8083/repository/docker-hub/ | 8083 |
 | Docker | docker-all | http://localhost:8088/repository/docker-all/ | 8088 |
+| Maven | maven-public | http://localhost:8089/repository/maven-public/ | 8089 |
 | Maven | maven-central | http://localhost:8084/repository/maven-central/ | 8084 |
 | Maven | maven-hosted | http://localhost:8087/repository/maven-hosted/ | 8087 |
 | PyPI | pypi-proxy | http://localhost:8085/repository/pypi-proxy/ | 8085 |

@@ -153,6 +153,7 @@ docker run -d --name nexus \
   -p 8087:8087 \
   -p 8088:8088 \
   -v nexus-data:/nexus-data \
+  -p 8089:8089 \
   sonatype/nexus3:latest
 
 # Wait for Nexus to start (up to 2 minutes)
@@ -284,6 +285,27 @@ curl -X POST -u "${NEXUS_USER}:${NEXUS_PWD}" \
   }'
 ```
 
+#### Maven Group Repository (port 8089)
+
+Create a group that combines maven-central and maven-hosted:
+
+```bash
+curl -X POST -u "${NEXUS_USER}:${NEXUS_PWD}" \
+  --header "Content-Type: application/json" \
+  "http://localhost:8081/service/rest/v1/repositories/maven/group" \
+  -d '{
+    "name": "maven-public",
+    "online": true,
+    "storage": {
+      "blobStoreName": "default",
+      "strictContentTypeValidation": true
+    },
+    "group": {
+      "memberNames": ["maven-central", "maven-hosted"]
+    }
+  }'
+```
+
 #### PyPI Proxy (port 8085)
 
 ```bash
@@ -351,6 +373,8 @@ sudo systemctl restart docker
 
 ### 6. Configure Maven with Nexus Mirror
 
+Create a Maven group repository that combines central proxy and hosted repo, then configure Maven to use it:
+
 ```bash
 mkdir -p ~/.m2
 cat > ~/.m2/settings.xml << 'EOF'
@@ -360,7 +384,7 @@ cat > ~/.m2/settings.xml << 'EOF'
     <mirror>
       <id>nexus-maven-public</id>
       <mirrorOf>*</mirrorOf>
-      <url>http://localhost:8084/repository/maven-central/</url>
+      <url>http://localhost:8089/repository/maven-public/</url>
     </mirror>
   </mirrors>
   <servers>
@@ -375,9 +399,40 @@ cat > ~/.m2/settings.xml << 'EOF'
       <password>admin123</password>
     </server>
   </servers>
+  <profiles>
+    <profile>
+      <id>nexus</id>
+      <repositories>
+        <repository>
+          <id>nexus-maven-public</id>
+          <url>http://localhost:8089/repository/maven-public/</url>
+          <releases>
+            <enabled>true</enabled>
+          </releases>
+          <snapshots>
+            <enabled>true</enabled>
+          </snapshots>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>nexus-maven-public</id>
+          <url>http://localhost:8089/repository/maven-public/</url>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+  <activeProfiles>
+    <activeProfile>nexus</activeProfile>
+  </activeProfiles>
 </settings>
 EOF
 ```
+
+This configuration makes Maven use Nexus as the default central repository by:
+1. Mirroring all repositories (`<mirrorOf>*</mirrorOf>`) to Nexus maven-public group
+2. Adding Nexus repositories to Maven's search path
+3. Allowing both releases and snapshots from Nexus
 
 ### 7. Configure pip to Use Nexus PyPI
 
