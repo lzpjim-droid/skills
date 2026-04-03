@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  python-runner:
+    build:
+      context: ./docker/3.13
+      dockerfile: Dockerfile
+    image: python-runner:3.13
+
+volumes:
+  python-packages:
