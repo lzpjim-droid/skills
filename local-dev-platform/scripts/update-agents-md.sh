@@ -1,8 +1,9 @@
 #!/bin/bash
 set -e
 
-WORKSPACE_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-AGENTS_FILE="${WORKSPACE_ROOT}/AGENTS.md"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+WORKSPACE_ROOT="$(dirname "$SCRIPT_DIR")"
+AGENTS_FILE="${WORKSPACE_ROOT}/../AGENTS.md"
 
 NEXUS_CONTENT='
 

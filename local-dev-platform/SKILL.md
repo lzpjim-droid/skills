@@ -535,12 +535,7 @@ After setup is complete, run the script to update the workspace AGENTS.md:
 
 **macOS/WSL2:**
 ```bash
-bash local_dev_platform/scripts/update-agents-md.sh
-```
-
-**Windows (PowerShell):**
-```powershell
-.\local_dev_platform\scripts\update-agents-md.ps1
+bash local-dev-platform/scripts/update-agents-md.sh
 ```
 
 This will append Nexus repository configuration to the global AGENTS.md file.
