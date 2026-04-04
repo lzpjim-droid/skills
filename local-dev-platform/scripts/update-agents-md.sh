@@ -73,13 +73,37 @@ update_agents_md() {
     return 0
 }
 
-update_agents_md "$WORKSPACE_AGENTS"
+echo "Where do you want to update AGENTS.md?"
+echo "1) Workspace (jim-skills/AGENTS.md)"
+echo "2) Global (~/.agents/AGENTS.md)"
+echo "3) Both"
+read -p "Enter choice [1-3]: " choice
 
-mkdir -p "${HOME}/.agents"
-if [ -f "$GLOBAL_AGENTS" ]; then
-    cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS"
-    echo "Updated AGENTS.md in ${HOME}/.agents/"
-else
-    cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS"
-    echo "Created AGENTS.md in ${HOME}/.agents/"
-fi
+case "$choice" in
+    1)
+        update_agents_md "$WORKSPACE_AGENTS"
+        ;;
+    2)
+        mkdir -p "${HOME}/.agents"
+        if [ -f "$GLOBAL_AGENTS" ]; then
+            cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS" 2>/dev/null || echo "$NEXUS_CONTENT" > "$GLOBAL_AGENTS"
+        else
+            echo "$NEXUS_CONTENT" > "$GLOBAL_AGENTS"
+        fi
+        echo "Updated ~/.agents/AGENTS.md"
+        ;;
+    3|"")
+        update_agents_md "$WORKSPACE_AGENTS"
+        mkdir -p "${HOME}/.agents"
+        if [ -f "$GLOBAL_AGENTS" ]; then
+            cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS"
+        else
+            cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS"
+        fi
+        echo "Updated both workspace and ~/.agents/AGENTS.md"
+        ;;
+    *)
+        echo "Invalid choice"
+        exit 1
+        ;;
+esac

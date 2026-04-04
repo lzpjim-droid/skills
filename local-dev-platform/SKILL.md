@@ -586,13 +586,14 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:8085/repository/pypi-pro
 
 ## Final Step: Update Global AGENTS.md
 
-After setup is complete, run the script to update both workspace and global AGENTS.md:
+After setup is complete, run the script to update AGENTS.md:
 
 **macOS/WSL2:**
 ```bash
 bash local-dev-platform/scripts/update-agents-md.sh
 ```
 
-This will:
-1. Append Nexus repository configuration to workspace AGENTS.md
-2. Copy updated AGENTS.md to `~/.agents/AGENTS.md`
+You will be prompted to choose:
+- **1) Workspace** - Update jim-skills/AGENTS.md
+- **2) Global** - Update ~/.agents/AGENTS.md
+- **3) Both** - Update both locations (default)
