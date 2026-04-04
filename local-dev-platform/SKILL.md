@@ -3,7 +3,7 @@ name: local-dev-platform
 description: Setup a local development platform with Git, Java 21+, Maven 3.9+, Docker Desktop with K8s, and Nexus as private repositories for Maven, PyPI, Docker, and Helm. Use when setting up a local development environment with private artifact mirrors.
 compatibility: Requires macOS or WSL2 (Linux). Needs internet access for downloading tools. Requires 20GB+ free disk space.
 metadata:
-  version: "1.0"
+  version: "1.1"
   author: jimlzp
 ---
 
@@ -586,11 +586,13 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:8085/repository/pypi-pro
 
 ## Final Step: Update Global AGENTS.md
 
-After setup is complete, run the script to update the workspace AGENTS.md:
+After setup is complete, run the script to update both workspace and global AGENTS.md:
 
 **macOS/WSL2:**
 ```bash
 bash local-dev-platform/scripts/update-agents-md.sh
 ```
 
-This will append Nexus repository configuration to the global AGENTS.md file.
+This will:
+1. Append Nexus repository configuration to workspace AGENTS.md
+2. Copy updated AGENTS.md to `~/.agents/AGENTS.md`

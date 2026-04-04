@@ -3,7 +3,8 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 WORKSPACE_ROOT="$(dirname "$SCRIPT_DIR")"
-AGENTS_FILE="${WORKSPACE_ROOT}/../AGENTS.md"
+WORKSPACE_AGENTS="${WORKSPACE_ROOT}/../AGENTS.md"
+GLOBAL_AGENTS="${HOME}/.agents/AGENTS.md"
 
 NEXUS_CONTENT='
 
@@ -54,15 +55,26 @@ helm install myapp local/mychart
 ```
 '
 
-if [ ! -f "$AGENTS_FILE" ]; then
-    echo "Error: AGENTS.md not found at $AGENTS_FILE"
+if [ ! -f "$WORKSPACE_AGENTS" ]; then
+    echo "Error: AGENTS.md not found at $WORKSPACE_AGENTS"
     exit 1
 fi
 
-if grep -q "Nexus Private Repositories" "$AGENTS_FILE"; then
-    echo "Nexus config already exists in AGENTS.md, skipping update"
-    exit 0
-fi
+update_agents_md() {
+    local agents_file="$1"
+    
+    if grep -q "Nexus Private Repositories" "$agents_file" 2>/dev/null; then
+        echo "Nexus config already exists in $(basename "$agents_file"), skipping"
+        return 1
+    fi
+    
+    echo "$NEXUS_CONTENT" >> "$agents_file"
+    echo "Updated $(basename "$agents_file") with Nexus configuration"
+    return 0
+}
 
-echo "$NEXUS_CONTENT" >> "$AGENTS_FILE"
-echo "Updated AGENTS.md with Nexus configuration"
+update_agents_md "$WORKSPACE_AGENTS"
+
+mkdir -p "${HOME}/.agents"
+cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS"
+echo "Copied AGENTS.md to ${HOME}/.agents/"
