@@ -76,5 +76,10 @@ update_agents_md() {
 update_agents_md "$WORKSPACE_AGENTS"
 
 mkdir -p "${HOME}/.agents"
-cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS"
-echo "Copied AGENTS.md to ${HOME}/.agents/"
+if [ -f "$GLOBAL_AGENTS" ]; then
+    cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS"
+    echo "Updated AGENTS.md in ${HOME}/.agents/"
+else
+    cp "$WORKSPACE_AGENTS" "$GLOBAL_AGENTS"
+    echo "Created AGENTS.md in ${HOME}/.agents/"
+fi
