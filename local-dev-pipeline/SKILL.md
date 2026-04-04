@@ -3,7 +3,7 @@ name: local-dev-pipeline
 description: CI/CD pipeline for Java projects - build, test, release, deploy. Build runs mvn compile/package/install, test runs mvn test, release builds Docker image and Helm chart then uploads to Nexus, deploy uses helm upgrade/install to K8s. Use when building and deploying Java applications to local K8s.
 compatibility: Requires Git, Maven, Docker, kubectl, Helm, and Nexus running on localhost:8081-8088.
 metadata:
-  version: "1.0"
+  version: "1.1"
   author: jimlzp
 ---
 
@@ -123,14 +123,30 @@ fi
 
 ## Usage
 
-### Via Script
+### Run All Stages
 
 ```bash
 export APP_NAME=myapp
 export NEXUS_PWD=admin123
-
-./local-dev-pipeline/scripts/pipeline.sh
+./local-dev-pipeline/scripts/pipeline.sh all
 ```
+
+### Run Single Stage
+
+```bash
+./local-dev-pipeline/scripts/pipeline.sh build
+./local-dev-pipeline/scripts/pipeline.sh test
+./local-dev-pipeline/scripts/pipeline.sh release
+./local-dev-pipeline/scripts/pipeline.sh deploy
+```
+
+### Run Multiple Stages
+
+```bash
+./local-dev-pipeline/scripts/pipeline.sh build test
+```
+
+Each stage stops on exception (any error exits the script).
 
 ### Manual Stages
 
